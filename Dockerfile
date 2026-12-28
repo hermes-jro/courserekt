@@ -15,8 +15,12 @@ COPY --chown=65532:0 src/__init__.py ./src/__init__.py
 COPY --chown=65532:0 src/history ./src/history
 COPY --chown=65532:0 scripts/audit_pdfs.py ./scripts/audit_pdfs.py
 USER 65532:0
-RUN --network=none python scripts/audit_pdfs.py
-RUN --network=none python -m src.history.build \
+# Keyed by PDF content, so a new report does not reprocess the whole archive.
+# If the cache is missing, everything is simply audited and converted again.
+RUN --network=none --mount=type=cache,id=courserekt-pdfs,target=/cache,uid=65532,gid=0,mode=0700 \
+    COURSEREKT_AUDIT_CACHE=/cache/audit python scripts/audit_pdfs.py
+RUN --network=none --mount=type=cache,id=courserekt-pdfs,target=/cache,uid=65532,gid=0,mode=0700 \
+    COURSEREKT_CSV_CACHE=/cache/csv python -m src.history.build \
     && rm -rf \
         src/history/coursereg_history/data/raw \
         src/history/coursereg_history/data/cleaned \

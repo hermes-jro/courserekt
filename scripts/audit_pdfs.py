@@ -4,12 +4,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import os
 # qpdf is invoked below with a fixed absolute path and an argument list.
 import subprocess  # nosec B404
 from pathlib import Path
 from typing import Any
 
-from pypdf import PdfReader
+from pypdf import PdfReader, __version__ as pypdf_version
 from pypdf.generic import ArrayObject, DictionaryObject, IndirectObject
 
 ACTIVE_KEYS = {
@@ -96,6 +98,23 @@ def audit_pdf(pdf_path: Path) -> list[str]:
     return findings
 
 
+def audit_cached(pdf_path: Path) -> list[str]:
+    """Skip PDFs whose exact bytes already passed this version of the audit."""
+    cache_root = os.environ.get("COURSEREKT_AUDIT_CACHE")
+    if not cache_root:
+        return audit_pdf(pdf_path)
+    digest = hashlib.sha256(Path(__file__).read_bytes())
+    digest.update(pypdf_version.encode() + b"\0" + pdf_path.read_bytes())
+    marker = Path(cache_root) / digest.hexdigest()
+    if marker.is_file():
+        return []
+    findings = audit_pdf(pdf_path)
+    if not findings:
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.touch()
+    return findings
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("root", nargs="?", default=".")
@@ -105,7 +124,7 @@ def main() -> int:
     failures = {
         str(pdf.relative_to(root)): findings
         for pdf in pdfs
-        if (findings := audit_pdf(pdf))
+        if (findings := audit_cached(pdf))
     }
     print(f"Audited {len(pdfs)} PDFs.")
     for path, findings in failures.items():

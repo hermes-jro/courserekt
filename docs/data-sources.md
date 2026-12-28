@@ -29,3 +29,13 @@ Retrieved on 23 July 2026 from the official [NUS CourseReg Resources](https://ww
 | `src/history/coursereg_history/data/pdfs/2627/1/gd/round_1.pdf` | `https://www.nus.edu.sg/coursereg/docs/DemandAllocationRptGD_R1.pdf` | `9af8b154dfb4d2950e763efdac3846c9913022fc86247faac6f60ff669b4f60c` | 62 |
 
 The first-page text of each demand/allocation report identifies it as Semester 1, AY2026/2027, Select Courses Round 1. Before inclusion, all three PDFs passed `qpdf --check` and an isolated, network-disabled structural scan found no embedded files, JavaScript, launch/open actions, external URIs, XFA, rich media, or other active PDF content.
+
+## Automated retrievals
+
+Downloaded from the official endpoints and identified from each PDF's first page. The image build audits every PDF for active content before parsing it.
+
+| Retrieved (SGT) | Repository path | Official source | Report updated | SHA-256 |
+| --- | --- | --- | --- | --- |
+| 2026-12-28 09:22 | `src/history/vacancy_history/data/pdfs/2627/1/round_3.pdf` | `https://www.nus.edu.sg/coursereg/docs/VacancyRpt_R3.pdf` | 2026-08-02 | `b8877128cdc3965521eec066f912607f28f55e5303dd9f424162d4b9746962da` |
+| 2026-12-28 09:22 | `src/history/coursereg_history/data/pdfs/2627/1/ug/round_3.pdf` | `https://www.nus.edu.sg/coursereg/docs/DemandAllocationRptUG_R3.pdf` | 2026-08-05 | `2aa04593ca7975732393103702b6ff8b6b7bdcc5ef927f69aeb1ad9efa803582` |
+| 2026-12-28 09:22 | `src/history/coursereg_history/data/pdfs/2627/1/gd/round_3.pdf` | `https://www.nus.edu.sg/coursereg/docs/DemandAllocationRptGD_R3.pdf` | 2026-08-05 | `93ef854b3d45d9b399c321553ab8ad9bb0db722283b9a0a0e9a3256f09df3d3a` |

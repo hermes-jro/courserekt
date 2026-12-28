@@ -18,12 +18,12 @@ BASE_DIR = Path(Path(__file__).resolve()).parent
 
 def get_available_years() -> tuple[str, ...]:
     """Return academic years for which CourseReg PDF data is bundled."""
-    pdf_root = BASE_DIR / "coursereg_history" / "data" / "pdfs"
-    return tuple(sorted(
+    return tuple(sorted({
         path.name
-        for path in pdf_root.iterdir()
+        for folder in ("coursereg_history", "vacancy_history")
+        for path in (BASE_DIR / folder / "data" / "pdfs").glob("*")
         if path.is_dir() and re.fullmatch(r"[0-9]{4}", path.name)
-    ))
+    }))
 
 
 def _validate_dataset_coordinates(year: str, semester: str, ug_gd: str) -> None:
@@ -488,13 +488,13 @@ def vacancy_pdf_exists(
 
 
 def get_latest_year_and_sem_with_data() -> tuple[str, str]:
-    """Return the newest bundled academic year and semester."""
-    pdf_root = BASE_DIR / "coursereg_history" / "data" / "pdfs"
+    """Return the newest semester with data, including vacancy-only rounds."""
+    pdf_root = BASE_DIR / "vacancy_history" / "data" / "pdfs"
     candidates = {
-        (path.parents[2].name, path.parents[1].name)
-        for path in pdf_root.glob("*/*/ug/round_1.pdf")
-        if re.fullmatch(r"[0-9]{4}", path.parents[2].name)
-        and path.parents[1].name in SEMESTERS
+        (path.parents[1].name, path.parent.name)
+        for path in pdf_root.glob("*/*/round_1.pdf")
+        if re.fullmatch(r"[0-9]{4}", path.parents[1].name)
+        and path.parent.name in SEMESTERS
     }
     if not candidates:
         raise ValueError("No CourseReg datasets are available.")
